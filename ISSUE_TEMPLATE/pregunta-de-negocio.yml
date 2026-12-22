@@ -1,0 +1,34 @@
+name: Pregunta de negocio o regla A VALIDAR
+description: Falta una regla deportiva o hay una duda de negocio. El experto en fútbol la responde; no se inventa.
+title: '¿...? '
+labels: ['pregunta-de-negocio']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Las reglas deportivas no se inventan. Si falta una, se pregunta aquí o se propone en
+        `reglas-de-negocio.md` marcada como **A VALIDAR** hasta que la confirme el experto.
+  - type: textarea
+    id: pregunta
+    attributes:
+      label: Pregunta
+      description: Una sola, concreta y que se pueda responder con sí, no o un valor.
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Por qué importa
+      description: Qué requisito, historia o cálculo queda bloqueado o ambiguo sin esta respuesta.
+    validations:
+      required: true
+  - type: input
+    id: ids
+    attributes:
+      label: IDs relacionados
+      placeholder: RN-XXX-NN, HU-N.N
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta (opcional)
+      description: Si propones una regla, se anota como A VALIDAR hasta que se confirme.

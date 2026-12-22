@@ -1,0 +1,31 @@
+name: Habilitador técnico
+description: Trabajo técnico que no ve el usuario pero que otras historias necesitan (HT).
+title: 'HT-XX · '
+labels: ['habilitador']
+body:
+  - type: input
+    id: ht
+    attributes:
+      label: Identificador
+      placeholder: HT-12
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué queda posible cuando esto termine y por qué hace falta ahora.
+    validations:
+      required: true
+  - type: textarea
+    id: hecho
+    attributes:
+      label: Cómo sabemos que terminó
+      description: Comprobaciones concretas y verificables.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependencias
+      description: Otras tarjetas, ADR o cambios de infraestructura que condicionan este trabajo.

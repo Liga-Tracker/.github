@@ -1,0 +1,73 @@
+# Flujo reutilizable: avisa si un commit llegó a main sin pasar por un pull request.
+#
+# En el plan gratuito de GitHub la protección de ramas no se aplica a repositorios privados
+# (ADR 0015), así que esta guardia detecta el empuje directo después de ocurrido: falla y abre un
+# Issue asignado a quien lo hizo.
+#
+# El repositorio que lo llama debe dar permisos de escritura sobre Issues:
+#
+#   on:
+#     push:
+#       branches: [main]
+#   jobs:
+#     guard:
+#       permissions:
+#         contents: read
+#         issues: write
+#         pull-requests: read
+#       uses: Liga-Tracker/.github/.github/workflows/main-guard.yml@main
+name: Guardia de main
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  guard:
+    name: Guardia de main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comprobar que el commit viene de un PR fusionado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          prs=$(gh api "repos/${REPO}/commits/${SHA}/pulls" --jq 'length')
+          if [ "$prs" -gt 0 ]; then
+            echo "El commit ${SHA} viene de un pull request."
+            exit 0
+          fi
+
+          echo "::error::El commit ${SHA} llegó a main sin un pull request."
+
+          body=$(printf '%s\n' \
+            "Se detectó un commit en \`main\` que no pertenece a ningún pull request." \
+            "" \
+            "- Commit: ${SHA}" \
+            "- Autor del empuje: @${ACTOR}" \
+            "- Ejecución: ${RUN_URL}" \
+            "" \
+            "Qué hacer: si fue un error, revertirlo con un PR. Si fue intencional, dejar aquí el motivo y cerrar el Issue.")
+
+          assignee_args=()
+          if gh api "users/${ACTOR}" --silent 2>/dev/null && [ "${ACTOR}" != "github-actions[bot]" ]; then
+            assignee_args=(--assignee "${ACTOR}")
+          fi
+
+          gh issue create --repo "$REPO" \
+            --title "alerta: push directo a main (${SHA:0:7})" \
+            --body "$body" \
+            "${assignee_args[@]}" || gh issue create --repo "$REPO" \
+            --title "alerta: push directo a main (${SHA:0:7})" --body "$body"
+
+          exit 1

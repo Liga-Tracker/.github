@@ -1,0 +1,39 @@
+name: Historia de usuario
+description: Una función que ve el usuario (HU). Sale del backlog de historias de usuario.
+title: 'HU-X.Y · '
+labels: ['historia']
+body:
+  - type: input
+    id: hu
+    attributes:
+      label: Identificador
+      description: ID estable de la historia en `historias-de-usuario.md`. No se reutiliza ni se renumera.
+      placeholder: HU-N.N
+    validations:
+      required: true
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      description: Como <rol>, quiero <acción>, para <beneficio>.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Los escenarios (dado / cuando / entonces) de la historia. Son la definición de "terminado".
+    validations:
+      required: true
+  - type: input
+    id: requisitos
+    attributes:
+      label: Requisitos y reglas relacionados
+      description: RF, RN y RNF que cubre. Si falta alguno, se corrige primero en ligatracker-docs.
+      placeholder: RF-XXX-NN, RN-XXX-NN
+  - type: input
+    id: pr-hermano
+    attributes:
+      label: PR hermano en ligatracker-docs
+      description: Solo si la historia cambia un requisito, una regla o el modelo de datos.
+      placeholder: Liga-Tracker/ligatracker-docs#12
